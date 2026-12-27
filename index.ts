@@ -3,6 +3,16 @@ const TILE_SIZE = 30;
 const FPS = 30;
 const SLEEP = 1000 / FPS;
 
+const COLORS = {
+  FLUX: "#ccffcc",
+  UNBREAKABLE: "#999999",
+  STONE: "#0000cc",
+  BOX: "#8b4513",
+  KEY1: "#ffcc00",
+  KEY2: "#00ccff",
+  PLAYER: "#ff0000"
+};
+
 enum RawTile {
   AIR,
   FLUX,
@@ -27,6 +37,9 @@ interface Tile {
   isKey2(): boolean;
   isLock1(): boolean;
   isLock2(): boolean;
+  moveHorizontal(dx: number): void;
+  moveVertical(dy: number): void;
+  draw(g: CanvasRenderingContext2D, x: number, y: number): void;
 }
 
 class Air implements Tile {
@@ -42,6 +55,15 @@ class Air implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) {
+    moveToTile(playerx + dx, playery);
+  }
+  moveVertical(dy: number) {
+    moveToTile(playerx, playery + dy);
+  }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    // Air tiles are not drawn, so this method does nothing.
+  }
 }
 
 class Flux implements Tile {
@@ -57,6 +79,16 @@ class Flux implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) {
+    moveToTile(playerx + dx, playery);
+  }
+  moveVertical(dy: number) {
+    moveToTile(playerx, playery + dy);
+  }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.FLUX;
+    fillRect(g, x, y);
+  }
 }
 
 class Unbreakable implements Tile {
@@ -72,6 +104,12 @@ class Unbreakable implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.UNBREAKABLE;
+    fillRect(g, x, y);
+  }
 }
 
 class Player implements Tile {
@@ -87,6 +125,12 @@ class Player implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.PLAYER;
+    fillRect(g, x, y);
+  }
 }
 
 class Stone implements Tile {
@@ -102,6 +146,12 @@ class Stone implements Tile {
   isKey2()         { return false; }  
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.STONE;
+    fillRect(g, x, y);
+  }
 }
 
 class FallingStone implements Tile {
@@ -117,6 +167,12 @@ class FallingStone implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.STONE;
+    fillRect(g, x, y);
+  }
 }
 
 class Box implements Tile {
@@ -132,6 +188,18 @@ class Box implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) {
+    if (map[playery][playerx + dx + dx].isAir()
+    && !map[playery + 1][playerx + dx].isAir()) {
+      map[playery][playerx + dx + dx] = this;
+      moveToTile(playerx + dx, playery);
+    }
+  }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.BOX;
+    fillRect(g, x, y);
+  }
 }
 
 class FallingBox implements Tile {
@@ -147,6 +215,12 @@ class FallingBox implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.BOX;
+    fillRect(g, x, y);
+  }
 }
 
 class Key1 implements Tile {
@@ -162,6 +236,18 @@ class Key1 implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) {
+    removeLock1();
+    moveToTile(playerx + dx, playery);
+  }
+  moveVertical(dy: number) {
+    removeLock1();
+    moveToTile(playerx, playery + dy);
+  }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.KEY1;
+    fillRect(g, x, y);
+  }
 }
 
 class Key2 implements Tile {
@@ -177,6 +263,18 @@ class Key2 implements Tile {
   isKey2()         { return true;  }
   isLock1()        { return false; }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) {
+    removeLock2();
+    moveToTile(playerx + dx, playery);
+  }
+  moveVertical(dy: number) {
+    removeLock2();
+    moveToTile(playerx, playery + dy);
+  }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.KEY2;
+    fillRect(g, x, y);
+  }
 }
 
 class Lock1 implements Tile {
@@ -192,6 +290,12 @@ class Lock1 implements Tile {
   isKey2()         { return false; }
   isLock1()        { return true;  }
   isLock2()        { return false; }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.KEY1;
+    fillRect(g, x, y);
+  }
 }
 
 class Lock2 implements Tile {
@@ -207,6 +311,12 @@ class Lock2 implements Tile {
   isKey2()         { return false; }
   isLock1()        { return false; }
   isLock2()        { return true;  }
+  moveHorizontal(dx: number) { }
+  moveVertical(dy: number) { }
+  draw(g: CanvasRenderingContext2D, x: number, y: number) {
+    g.fillStyle = COLORS.KEY2;
+    fillRect(g, x, y);
+  }
 }
 
 enum RawInput {
@@ -306,35 +416,11 @@ function moveToTile(newx: number, newy: number) {
 }
 
 function moveHorizontal(dx: number) {
-  if (map[playery][playerx + dx].isFlux()
-    || map[playery][playerx + dx].isAir()) {
-    moveToTile(playerx + dx, playery);
-  } else if ((map[playery][playerx + dx].isStone()
-    || map[playery][playerx + dx].isBox())
-    && map[playery][playerx + dx + dx].isAir()
-    && !map[playery + 1][playerx + dx].isAir()) {
-    map[playery][playerx + dx + dx] = map[playery][playerx + dx];
-    moveToTile(playerx + dx, playery);
-  } else if (map[playery][playerx + dx].isKey1()) {
-    removeLock1();
-    moveToTile(playerx + dx, playery);
-  } else if (map[playery][playerx + dx].isKey2()) {
-    removeLock2();
-    moveToTile(playerx + dx, playery);
-  }
+  map[playery][playerx + dx].moveHorizontal(dx);
 }
 
 function moveVertical(dy: number) {
-  if (map[playery + dy][playerx].isFlux()
-    || map[playery + dy][playerx].isAir()) {
-    moveToTile(playerx, playery + dy);
-  } else if (map[playery + dy][playerx].isKey1()) {
-    removeLock1();
-    moveToTile(playerx, playery + dy);
-  } else if (map[playery + dy][playerx].isKey2()) {
-    removeLock2();
-    moveToTile(playerx, playery + dy);
-  }
+  map[playery + dy][playerx].moveVertical(dy);
 }
 
 function update() {
@@ -390,32 +476,18 @@ function createCanvas() {
 function drawMap(g: CanvasRenderingContext2D) {
   for (let y = 0; y < map.length; y++) {
     for (let x = 0; x < map[y].length; x++) {
-      colorOfTile(g, x, y);
-
-      if (!map[y][x].isAir() && !map[y][x].isPlayer())
-        g.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      map[y][x].draw(g, x, y);
     }
   }
 }
 
-function colorOfTile(g: CanvasRenderingContext2D, x: number, y: number) {
-  if (map[y][x].isFlux())
-    g.fillStyle = "#ccffcc";
-  else if (map[y][x].isUnbreakable())
-    g.fillStyle = "#999999";
-  else if (map[y][x].isStone() || map[y][x].isFallingStone())
-    g.fillStyle = "#0000cc";
-  else if (map[y][x].isBox() || map[y][x].isFallingBox())
-    g.fillStyle = "#8b4513";
-  else if (map[y][x].isKey1() || map[y][x].isLock1())
-    g.fillStyle = "#ffcc00";
-  else if (map[y][x].isKey2() || map[y][x].isLock2())
-    g.fillStyle = "#00ccff";
+function fillRect(g: CanvasRenderingContext2D, x: number, y: number) {
+  g.fillRect(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
 }
 
 function drawPlayer(g: CanvasRenderingContext2D) {
-  g.fillStyle = "#ff0000";
-  g.fillRect(playerx * TILE_SIZE, playery * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+  let playerTile = map[playery][playerx];
+  playerTile.draw(g, playerx, playery);
 }
 
 function gameLoop() {
