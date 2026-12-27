@@ -14,8 +14,60 @@ enum Tile {
   KEY2, LOCK2
 }
 
-enum Input {
+enum RawInput {
   UP, DOWN, LEFT, RIGHT
+}
+
+interface Input {
+  isUp(): boolean;
+  isDown(): boolean;
+  isLeft(): boolean;
+  isRight(): boolean;
+  handle(): void;
+}
+
+class Up implements Input {
+  isUp()    { return true;  }
+  isDown()  { return false; }
+  isLeft()  { return false; }
+  isRight() { return false; }
+
+  handle() {
+    moveVertical(-1);
+  }
+}
+
+class Down implements Input {
+  isUp()    { return false; }
+  isDown()  { return true;  }
+  isLeft()  { return false; }
+  isRight() { return false; }
+
+  handle() {
+    moveVertical(1);
+  }
+}
+
+class Left implements Input {
+  isUp()    { return false; }
+  isDown()  { return false; }
+  isLeft()  { return true;  }
+  isRight() { return false; }
+
+  handle() {
+    moveHorizontal(-1);
+  }
+}
+
+class Right implements Input {
+  isUp()    { return false; }
+  isDown()  { return false; }
+  isLeft()  { return false; }
+  isRight() { return true;  }
+
+  handle() {
+    moveHorizontal(1);
+  }
 }
 
 let playerx = 1;
@@ -87,20 +139,9 @@ function update() {
 
 function handleInputs() {
   while (inputs.length > 0) {
-    let current = inputs.pop() as Input;
-    handleIput(current);
+    let input = inputs.pop() as Input;
+    input.handle();
   }
-}
-
-function handleIput(current: Input) {
-  if (current === Input.LEFT)
-    moveHorizontal(-1);
-  else if (current === Input.RIGHT)
-    moveHorizontal(1);
-  else if (current === Input.UP)
-    moveVertical(-1);
-  else if (current === Input.DOWN)
-    moveVertical(1);
 }
 
 function updateMap() {
@@ -187,9 +228,9 @@ const UP_KEY = "ArrowUp";
 const RIGHT_KEY = "ArrowRight";
 const DOWN_KEY = "ArrowDown";
 window.addEventListener("keydown", e => {
-  if (e.key === LEFT_KEY || e.key === "a") inputs.push(Input.LEFT);
-  else if (e.key === UP_KEY || e.key === "w") inputs.push(Input.UP);
-  else if (e.key === RIGHT_KEY || e.key === "d") inputs.push(Input.RIGHT);
-  else if (e.key === DOWN_KEY || e.key === "s") inputs.push(Input.DOWN);
+  if (e.key === LEFT_KEY || e.key === "a") inputs.push(new Left());
+  else if (e.key === UP_KEY || e.key === "w") inputs.push(new Up());
+  else if (e.key === RIGHT_KEY || e.key === "d") inputs.push(new Right());
+  else if (e.key === DOWN_KEY || e.key === "s") inputs.push(new Down());
 });
 
